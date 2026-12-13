@@ -21,13 +21,14 @@ public sealed class CanvaOpenApiClientUtil : ICanvaOpenApiClientUtil
 
     public CanvaOpenApiClientUtil(ICanvaOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<CanvaOpenApiClient>(async token =>
+        _client = new AsyncSingleton<CanvaOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((ICanvaOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var apiKey = configuration.GetStringStrict("Canva:AccessToken");
-            string authHeaderName = configuration["Canva:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = configuration["Canva:AuthHeaderValueTemplate"] ?? "Bearer {token}";
+            var apiKey = config.GetStringStrict("Canva:AccessToken");
+            string authHeaderName = config["Canva:AuthHeaderName"] ?? "Authorization";
+            string authHeaderValueTemplate = config["Canva:AuthHeaderValueTemplate"] ?? "Bearer {token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
