@@ -28,8 +28,8 @@ public sealed class CanvaOpenApiClientUtil : ICanvaOpenApiClientUtil
 
             var apiKey = config.GetStringStrict("Canva:AccessToken");
             string authHeaderName = config["Canva:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = config["Canva:AuthHeaderValueTemplate"] ?? "Bearer {token}";
-            string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
+            string? template = config["Canva:AuthHeaderValueTemplate"];
+            string authHeaderValue = template is null ? "Bearer " + apiKey : template.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
                 httpClient: httpClient);
